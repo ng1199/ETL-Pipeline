@@ -25,6 +25,12 @@ start_time = datetime.now()
 
 # make a connection to redshift and extract online transactions data with transformation tasks
 print("\nExtracting and transforming data in sql...")
+print("DBNAME:", dbname)
+print("HOST:", host)
+print("PORT:", port)
+print("USER:", user)
+print("PASSWORD:", password)
+
 online_trans_cleaned = extract_transaction_data(dbname, host, port, user, password)
 print('\nExtraction and transformation in sql completed')
 
@@ -34,12 +40,16 @@ online_trans_deduped = identify_and_remove_duplicated_data(online_trans_cleaned)
 print('\nDuplicated data removed')
 
 # load online_trans_deduped to s3
-print("\nLoading data to s3...")
-s3_bucket = 'waia-data-dump'
-key = 'bootcamp2/etl/dk_online_trans_cleaned.csv'
+# print("\nLoading data to s3...")
+# s3_bucket = 'waia-data-dump'
+# key = 'bootcamp2/etl/dk_online_trans_cleaned.csv'
 
-df_to_s3(online_trans_deduped, key, s3_bucket, aws_access_key_id, aws_secret_access_key_id)
-print('\nData loaded to s3')
+# df_to_s3(online_trans_deduped, key, s3_bucket, aws_access_key_id, aws_secret_access_key_id)
+# print('\nData loaded to s3')
+# Save cleaned data locally instead of uploading to S3
+print("\nSaving cleaned data locally...")
+online_trans_deduped.to_csv("cleaned_data.csv", index=False)
+print("Cleaned data saved successfully as cleaned_data.csv")
 
 # this creates a variable that calculates how long it takes to run the script
 execution_time = datetime.now() - start_time
